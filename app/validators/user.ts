@@ -12,6 +12,7 @@ const password = () => vine.string().minLength(8).maxLength(32)
 export const signupValidator = vine.create({
   fullName: vine.string().nullable(),
   email: email().unique({ table: 'users', column: 'email' }),
+  rol: vine.number().exists({ table: 'roles', column: 'id' }),
   password: password(),
   passwordConfirmation: password().sameAs('password'),
 })

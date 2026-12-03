@@ -8,11 +8,10 @@ export default class NewAccountController {
     const { fullName, email, password } = await request.validateUsing(signupValidator)
 
     const user = await User.create({ fullName, email, password })
-    const token = await User.accessTokens.create(user)
+    
 
     return serialize({
-      user: UserTransformer.transform(user),
-      token: token.value!.release(),
+      user: UserTransformer.transform(user),    
     })
   }
 }
