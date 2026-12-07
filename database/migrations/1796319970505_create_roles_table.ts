@@ -9,6 +9,7 @@ export default class extends BaseSchema {
       table.string('name', 255).notNullable().unique()
       table.string('nameNormaliced', 255).notNullable().unique()
       table.enum('status', ['activo', 'inactivo',]).nullable()
+      table.string('description', 255).nullable()
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

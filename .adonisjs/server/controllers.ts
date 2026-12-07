@@ -6,7 +6,10 @@
 export const controllers = {
   AccessTokens: () => import('#controllers/access_tokens_controller'),
   GeneralRoles: () => import('#controllers/general_roles_controller'),
+  Modulos: () => import('#controllers/modulos_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
+  Permissions: () => import('#controllers/permissions_controller'),
   Profile: () => import('#controllers/profile_controller'),
+  RolePermissions: () => import('#controllers/role_permissions_controller'),
   Roles: () => import('#controllers/roles_controller'),
 }
