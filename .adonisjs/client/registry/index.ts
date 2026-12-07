@@ -32,6 +32,24 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"logout"]],
     types: placeholder as Registry['profile.access_tokens.destroy']['types'],
   },
+  'rol.general_roles.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/rol/roles',
+    tokens: [[0,"api"],[0,"v1"],[0,"rol"],[0,"roles"]],
+    types: placeholder as Registry['rol.general_roles.store']['types'],
+  },
+  'rol.general_roles.update': {
+    methods: ["PUT"],
+    pattern: '/api/v1/rol/roles/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"rol"],[0,"roles"],[1,"id"]],
+    types: placeholder as Registry['rol.general_roles.update']['types'],
+  },
+  'rol.general_roles.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/rol/roles/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"rol"],[0,"roles"],[1,"id"]],
+    types: placeholder as Registry['rol.general_roles.destroy']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

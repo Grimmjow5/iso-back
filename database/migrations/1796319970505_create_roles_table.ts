@@ -7,6 +7,8 @@ export default class extends BaseSchema {
     this.schema.createTable(this.tableName, (table) => {
       table.increments('id')
       table.string('name', 255).notNullable().unique()
+      table.string('nameNormaliced', 255).notNullable().unique()
+      table.enum('status', ['activo', 'inactivo',]).nullable()
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

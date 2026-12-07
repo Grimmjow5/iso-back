@@ -60,6 +60,45 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/access_tokens_controller').default['destroy']>>>
     }
   }
+  'rol.general_roles.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/rol/roles'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/role').roleValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/role').roleValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'rol.general_roles.update': {
+    methods: ["PUT"]
+    pattern: '/api/v1/rol/roles/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/role').roleValidatorUpdate)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/role').roleValidatorUpdate)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'rol.general_roles.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/rol/roles/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['destroy']>>>
+    }
+  }
 }
 
 export namespace Route {

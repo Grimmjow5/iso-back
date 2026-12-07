@@ -48,7 +48,7 @@ export class RoleUserSchema extends BaseModel {
 }
 
 export class RoleSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'name', 'updatedAt'] as const
+  static $columns = ['createdAt', 'id', 'name', 'nameNormaliced', 'status', 'updatedAt'] as const
   $columns = RoleSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
@@ -56,6 +56,10 @@ export class RoleSchema extends BaseModel {
   declare id: number
   @column()
   declare name: string
+  @column({ columnName: 'nameNormaliced' })
+  declare nameNormaliced: string
+  @column()
+  declare status: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

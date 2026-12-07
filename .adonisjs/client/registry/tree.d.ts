@@ -18,4 +18,11 @@ export interface ApiDefinition {
       destroy: typeof routes['profile.access_tokens.destroy']
     }
   }
+  rol: {
+    generalRoles: {
+      store: typeof routes['rol.general_roles.store']
+      update: typeof routes['rol.general_roles.update']
+      destroy: typeof routes['rol.general_roles.destroy']
+    }
+  }
 }

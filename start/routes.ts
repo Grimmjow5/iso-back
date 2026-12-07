@@ -32,6 +32,17 @@ router
       })
       .prefix('account')
       .as('profile')
-      .use(middleware.auth())
+      .use(middleware.auth({guards:['jwt']}))
+
+      router.group(() => {
+        router.post('roles', [controllers.GeneralRoles,'store'])
+        router.put('roles/:id', [controllers.GeneralRoles,'update'])
+        router.delete('roles/:id', [controllers.GeneralRoles,'destroy'])
+
+      })
+      .prefix('rol')
+      .as('rol')
+      //.use(middleware.auth({guards:['jwt']}))
+
   })
   .prefix('/api/v1')
