@@ -7,6 +7,73 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class AccionesCorrectivaSchema extends BaseModel {
+  static $columns = ['accion', 'causaRaiz', 'createdAt', 'estado', 'fechaCompromiso', 'feechaCierre', 'hallazgoId', 'id', 'responsableId', 'updatedAt', 'verificacionEficacia'] as const
+  $columns = AccionesCorrectivaSchema.$columns
+  @column()
+  declare accion: string
+  @column()
+  declare causaRaiz: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column()
+  declare estado: string | null
+  @column.dateTime()
+  declare fechaCompromiso: DateTime | null
+  @column.dateTime()
+  declare feechaCierre: DateTime | null
+  @column()
+  declare hallazgoId: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare responsableId: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare verificacionEficacia: string | null
+}
+
+export class AprobacioneSchema extends BaseModel {
+  static $columns = ['aprobadorPor', 'comentario', 'createdAt', 'decision', 'id', 'paso', 'updatedAt'] as const
+  $columns = AprobacioneSchema.$columns
+  @column()
+  declare aprobadorPor: number
+  @column()
+  declare comentario: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column()
+  declare decision: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare paso: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class AuditoriaSchema extends BaseModel {
+  static $columns = ['alcance', 'auditorLiderId', 'createdAt', 'fechaFinal', 'fechaInicio', 'id', 'tipo', 'updatedAt'] as const
+  $columns = AuditoriaSchema.$columns
+  @column()
+  declare alcance: string | null
+  @column()
+  declare auditorLiderId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column.dateTime()
+  declare fechaFinal: DateTime
+  @column.dateTime()
+  declare fechaInicio: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare tipo: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class AuthAccessTokenSchema extends BaseModel {
   static $columns = ['abilities', 'createdAt', 'expiresAt', 'hash', 'id', 'lastUsedAt', 'name', 'tokenableId', 'type', 'updatedAt'] as const
   $columns = AuthAccessTokenSchema.$columns
@@ -30,6 +97,23 @@ export class AuthAccessTokenSchema extends BaseModel {
   declare type: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+}
+
+export class BitacoraSchema extends BaseModel {
+  static $columns = ['accion', 'createdAt', 'detalle', 'id', 'ip', 'usuarioId'] as const
+  $columns = BitacoraSchema.$columns
+  @column()
+  declare accion: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column()
+  declare detalle: any | null
+  @column({ isPrimary: true })
+  declare id: bigint | number
+  @column()
+  declare ip: string | null
+  @column()
+  declare usuarioId: number | null
 }
 
 export class DepartamentoSchema extends BaseModel {
@@ -95,6 +179,25 @@ export class DocumentosVersioneSchema extends BaseModel {
   declare vigenteDesde: DateTime | null
 }
 
+export class EvidenciaSchema extends BaseModel {
+  static $columns = ['archivoUrl', 'createdAt', 'hashSha256', 'id', 'registrosId', 'subidoPor', 'updatedAt'] as const
+  $columns = EvidenciaSchema.$columns
+  @column()
+  declare archivoUrl: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column({ columnName: 'hash_sha256' })
+  declare hashSha256: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare registrosId: number
+  @column()
+  declare subidoPor: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class FormatoSchema extends BaseModel {
   static $columns = ['codigo', 'codigoNormalized', 'createdAt', 'id', 'name', 'nameNormalized', 'procesoId', 'updatedAt'] as const
   $columns = FormatoSchema.$columns
@@ -135,6 +238,29 @@ export class FormatosVersioneSchema extends BaseModel {
   declare updatedAt: DateTime | null
   @column()
   declare version: number
+}
+
+export class HallazgoSchema extends BaseModel {
+  static $columns = ['auditoriaId', 'cluasula', 'createdAt', 'descripcion', 'estado', 'id', 'procesoId', 'tipo', 'updatedAt'] as const
+  $columns = HallazgoSchema.$columns
+  @column()
+  declare auditoriaId: number
+  @column()
+  declare cluasula: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column()
+  declare descripcion: string
+  @column()
+  declare estado: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare procesoId: number
+  @column()
+  declare tipo: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
 }
 
 export class ModuloSchema extends BaseModel {
@@ -184,6 +310,46 @@ export class ProcesoSchema extends BaseModel {
   declare nombre: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+}
+
+export class RegistroSchema extends BaseModel {
+  static $columns = ['creadoPor', 'createdAt', 'datos', 'estado', 'folio', 'formatoVersionId', 'id', 'updatedAt'] as const
+  $columns = RegistroSchema.$columns
+  @column()
+  declare creadoPor: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column()
+  declare datos: any
+  @column()
+  declare estado: string | null
+  @column()
+  declare folio: string
+  @column()
+  declare formatoVersionId: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class RegistrosHistorialSchema extends BaseModel {
+  static $columns = ['createdAt', 'datosAnteriores', 'datosNuevos', 'id', 'registroId', 'updatedAt', 'usuarioId'] as const
+  $columns = RegistrosHistorialSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column()
+  declare datosAnteriores: any | null
+  @column()
+  declare datosNuevos: any | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare registroId: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare usuarioId: number
 }
 
 export class RolePermissionSchema extends BaseModel {
