@@ -281,12 +281,14 @@ export class ModuloSchema extends BaseModel {
 }
 
 export class PermissionSchema extends BaseModel {
-  static $columns = ['action', 'createdAt', 'id', 'moduloId', 'updatedAt'] as const
+  static $columns = ['action', 'createdAt', 'description', 'id', 'moduloId', 'updatedAt'] as const
   $columns = PermissionSchema.$columns
   @column()
   declare action: string
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
+  @column()
+  declare description: string
   @column({ isPrimary: true })
   declare id: number
   @column()

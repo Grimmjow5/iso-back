@@ -23,18 +23,24 @@ export default class GeneralRolesController {
 
   }
 
- 
+
   /**
    * Handle form submission for the edit action
    */
-  async update({request, serialize}:HttpContext) {
-    const { name, status } = await request.validateUsing(roleValidatorUpdate)
+  async update({ request, serialize, params }: HttpContext) {
 
-    const role = await Role.findOrFail(request.param('id'))
+    const validator = roleValidatorUpdate(params.id);
+    const payload = await request.validateUsing(validator, {
+      data: {
+        ...request.all(),
+        id: Number(params.id)
+      }
+    })
+    const role = await Role.findOrFail(payload.id)
 
-    role.name = name
-    if (status !== undefined) {
-      role.status = status
+    role.name = payload.name
+    if (payload.status !== undefined) {
+      role.status = payload.status
     }
 
     await role.save()
@@ -47,5 +53,8 @@ export default class GeneralRolesController {
   /**
    * Delete record
    */
-  async destroy() {}
+  async destroy() {
+
+    
+   }
 }

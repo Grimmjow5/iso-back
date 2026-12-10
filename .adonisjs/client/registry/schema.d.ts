@@ -77,13 +77,13 @@ export interface Registry {
     methods: ["PUT"]
     pattern: '/api/v1/rol/roles/:id'
     types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/role').roleValidatorUpdate)>>
+      body: {}
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: ExtractQuery<InferInput<(typeof import('#validators/role').roleValidatorUpdate)>>
+      query: {}
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['update']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['update']>>>
     }
   }
   'rol.general_roles.destroy': {

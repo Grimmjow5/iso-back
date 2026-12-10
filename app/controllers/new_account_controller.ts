@@ -15,4 +15,6 @@ export default class NewAccountController {
       user: UserTransformer.transform(user),
     })
   }
+
+
 }
