@@ -9,7 +9,7 @@ export default class NewAccountController {
 
     const user = await User.create({ fullName, email, password })
     if (rol) {
-      user.related('roles').attach([rol]) // Assign the default role to the new user
+     await user.related('roles').attach([rol]) // Assign the default role to the new user
     }
     return serialize({
       user: UserTransformer.transform(user),

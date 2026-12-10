@@ -21,6 +21,7 @@ export interface ApiDefinition {
   rol: {
     generalRoles: {
       store: typeof routes['rol.general_roles.store']
+      show: typeof routes['rol.general_roles.show']
       update: typeof routes['rol.general_roles.update']
       destroy: typeof routes['rol.general_roles.destroy']
     }

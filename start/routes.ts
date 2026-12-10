@@ -37,6 +37,7 @@ router
 
       router.group(() => {
         router.post('roles', [controllers.GeneralRoles,'store'])
+        router.get('roles',[controllers.GeneralRoles,'show'])
         router.put('roles/:id', [controllers.GeneralRoles,'update'])
         router.delete('roles/:id', [controllers.GeneralRoles,'destroy'])
 

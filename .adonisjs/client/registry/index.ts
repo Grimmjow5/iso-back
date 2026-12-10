@@ -38,6 +38,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"rol"],[0,"roles"]],
     types: placeholder as Registry['rol.general_roles.store']['types'],
   },
+  'rol.general_roles.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/rol/roles',
+    tokens: [[0,"api"],[0,"v1"],[0,"rol"],[0,"roles"]],
+    types: placeholder as Registry['rol.general_roles.show']['types'],
+  },
   'rol.general_roles.update': {
     methods: ["PUT"],
     pattern: '/api/v1/rol/roles/:id',

@@ -73,6 +73,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'rol.general_roles.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/rol/roles'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/general_roles_controller').default['show']>>>
+    }
+  }
   'rol.general_roles.update': {
     methods: ["PUT"]
     pattern: '/api/v1/rol/roles/:id'

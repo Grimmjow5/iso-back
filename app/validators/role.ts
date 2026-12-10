@@ -25,6 +25,9 @@ const validatorStatus = () => vine.enum(['activo', 'inactivo']).nullable().optio
 export const roleValidator = vine.create({
     name: validatorName(),
     status: validatorStatus(),
+  permissionIds: vine
+    .array(vine.number().exists({ table: 'permissions', column: 'id' }))
+    .optional(),
 })
 
 const customMessagesProvider = new SimpleMessagesProvider({

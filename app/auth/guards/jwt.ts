@@ -5,7 +5,8 @@ import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { AuthClientResponse, GuardContract } from '@adonisjs/auth/types'
-import { DateTime } from 'luxon'
+import { DateTime, DurationLike } from 'luxon'
+import { access } from 'node:fs'
 
 function hashAccessToken(token: string) {
     return createHash('sha256').update(token).digest('hex')
@@ -19,6 +20,12 @@ export type JwtGuardUser<RealUser> = {
     getOriginal(): RealUser
 }
 
+
+type ConfigToken = {
+    tokenType: 'access' | 'refresh',
+    userId: string | number | BigInt,
+    exp: DurationLike
+}
 /**
  * Interface for user providers compatible with the JWT guard.
  */
@@ -68,19 +75,20 @@ export class JwtGuard<
         const providerUser = await this.#userProvider.createUserForGuard(user)
         const userId = providerUser.getId()
 
-        const issuedAt = DateTime.now().setZone('America/Mexico_City');
-        const issuedAtSeconds = issuedAt.toSeconds()
-        const expiresAt = issuedAt.plus({ hours: 2 }) // 15 minutes in seconds
 
-        const token = jwt.sign(
+        const token = this.generateTokenHash(
             {
                 userId,
                 tokenType: 'access',
-                iat: issuedAtSeconds,
-                exp: expiresAt.toSeconds()
+                exp: { minutes: 15 }
             },
-            this.#options.secret
+
         )
+        const tokenRefresh = this.generateTokenHash({
+            userId,
+            tokenType: 'refresh',
+            exp: { hours: 2 }
+        })
 
         const query = db.table('auth_access_tokens')
         if (transaction) {
@@ -89,41 +97,58 @@ export class JwtGuard<
 
         let existingToken = await db
             .from('auth_access_tokens')
-            .where('tokenable_id', Number(userId))
-            .where('type', 'jwt')
-            .where('name', 'access')
-            .first();
+            .where('tokenable_id', Number(userId));
 
-        console.log('Existing Token:', existingToken);
-        if (existingToken) {
+
+        if (existingToken.some(t => t.name === 'access')) {
             await db.from('auth_access_tokens')
-                .where('id', existingToken?.id)
+                .where('id', Number(userId))
+                .where('name', 'access')
                 .update({
                     name: 'access',
-                    hash: hashAccessToken(token),
-                    updated_at: issuedAt.toFormat('dd/MM/yyyy HH:mm:ss'),
-                    expires_at: expiresAt.toFormat('dd/MM/yyyy HH:mm:ss'),
+                    hash: hashAccessToken(token.hash),
+                    updated_at: token.issuedAt.toFormat('dd/MM/yyyy HH:mm:ss'),
+                    expires_at: token.expiresAt.toFormat('dd/MM/yyyy HH:mm:ss'),
                 })
         } else {
-
             await query.insert({
                 tokenable_id: userId,
                 type: 'jwt',
-                name: 'access',
-                hash: hashAccessToken(token),
+                hash: hashAccessToken(token.hash),
                 abilities: JSON.stringify(['*']),
-                created_at: issuedAt.toFormat('dd/MM/yyyy HH:mm:ss'),
-                expires_at: expiresAt.toFormat('dd/MM/yyyy HH:mm:ss'),
+                created_at: token.issuedAt.toFormat('dd/MM/yyyy HH:mm:ss'),
+                expires_at: token.expiresAt.toFormat('dd/MM/yyyy HH:mm:ss'),
             })
         }
 
+
+        this.#ctx.response.cookie('refresh_token', tokenRefresh.hash, {
+            expires: tokenRefresh.expiresAt.toJSDate()
+        });
 
         return {
             type: 'bearer',
             token,
         }
     }
-
+    private generateTokenHash({ exp, tokenType, userId, }: ConfigToken) {
+        const issuedAt = DateTime.now().setZone('America/Mexico_City');
+        const issuedAtSeconds = issuedAt.toSeconds()
+        const expiresAt = issuedAt.plus(exp) // 15 minutes in seconds
+        return {
+            issuedAt,
+            expiresAt,
+            hash: jwt.sign(
+                {
+                    userId,
+                    tokenType,
+                    iat: issuedAtSeconds,
+                    exp: expiresAt.toSeconds()
+                },
+                this.#options.secret
+            )
+        }
+    }
     async authenticate(): Promise<UserProvider[typeof symbols.PROVIDER_REAL_USER]> {
         if (this.authenticationAttempted) {
             return this.getUserOrFail()
@@ -138,6 +163,7 @@ export class JwtGuard<
         }
 
         const [, token] = authHeader.split('Bearer ')
+        console.log(token)
         if (!token) {
             throw new errors.E_UNAUTHORIZED_ACCESS('Unauthorized access', {
                 guardDriverName: this.driverName,
@@ -147,6 +173,7 @@ export class JwtGuard<
         let payload: JwtPayload | string
         try {
             payload = jwt.verify(token, this.#options.secret)
+
         } catch (error) {
             if (error) {
                 throw new errors.E_UNAUTHORIZED_ACCESS('Unauthorized access', {
@@ -172,11 +199,10 @@ export class JwtGuard<
         const tokenRecord = await db
             .from('auth_access_tokens')
             .where('tokenable_id', payload.userId)
-            .where('type', 'jwt')
+            .where('name', 'access')
             .where('hash', tokenHash)
-            .where('expires_at', '>', new Date())
             .first()
-
+        console.log('encontrado', tokenRecord)
         if (!tokenRecord) {
             throw new errors.E_UNAUTHORIZED_ACCESS('Unauthorized access', {
                 guardDriverName: this.driverName,
@@ -196,7 +222,17 @@ export class JwtGuard<
         this.isAuthenticated = true
         return this.user
     }
+    async generateRefresh(user: UserProvider[typeof symbols.PROVIDER_REAL_USER],) {
+        const providerUser = await this.#userProvider.createUserForGuard(user)
+        const userId = providerUser.getId()
+        const tokenRefresh = this.generateTokenHash({
+            userId,
+            tokenType: 'refresh',
+            exp: { hours: 2 }
+        })
+        return tokenRefresh;
 
+    }
     async revoke() {
         if (!this.isAuthenticated || !this.#tokenHash || this.#tokenableId === undefined) {
             throw new errors.E_UNAUTHORIZED_ACCESS('Unauthorized access', {

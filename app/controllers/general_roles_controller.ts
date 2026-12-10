@@ -1,15 +1,32 @@
 import Role from '#models/role'
 import { roleValidator, roleValidatorUpdate } from '#validators/role'
+import db from '@adonisjs/lucid/services/db'
 import type { HttpContext } from '@adonisjs/core/http'
+
+const actionLabels: Record<string, string> = {
+  create: 'crear',
+  read: 'leer',
+  update: 'actualizar',
+  delete: 'eliminar',
+}
 
 export default class GeneralRolesController {
   /**
    * Create a role
    */
   async store({ request, serialize }: HttpContext) {
-    const { name, status } = await request.validateUsing(roleValidator)
+    const { name, status, permissionIds = [] } = await request.validateUsing(roleValidator)
+    const uniquePermissionIds = [...new Set(permissionIds)]
 
-    const role = await Role.create({ name, status })
+    const role = await db.transaction(async (trx) => {
+      const newRole = await Role.create({ name, status }, { client: trx })
+
+      if (uniquePermissionIds.length > 0) {
+        await newRole.related('permissions').attach(uniquePermissionIds)
+      }
+
+      return newRole
+    })
 
     return serialize({
       role,
@@ -19,8 +36,25 @@ export default class GeneralRolesController {
   /**
    * Show individual record
    */
-  async show() {
+  async show({ serialize }: HttpContext) {
+    const roles = await Role.query().preload('permissions', (permissionsQuery) => {
+      permissionsQuery.preload('modulo')
+    })
 
+    const formattedRoles = roles.map((role) => ({
+      ...role.serialize(),
+      permissions: role.permissions.map((permission) => {
+        const accion = actionLabels[permission.action.toLowerCase()] ?? permission.action
+
+        return {
+          modulo: permission.moduloId,
+          accion,
+          field: `${permission.modulo.slug}.${accion}`,
+        }
+      }),
+    }))
+
+    return serialize(formattedRoles)
   }
 
 
@@ -55,6 +89,6 @@ export default class GeneralRolesController {
    */
   async destroy() {
 
-    
-   }
+
+  }
 }

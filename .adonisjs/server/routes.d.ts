@@ -9,14 +9,17 @@ export type ScannedRoutes = {
     'profile.profile.show': { paramsTuple?: []; params?: {} }
     'profile.access_tokens.destroy': { paramsTuple?: []; params?: {} }
     'rol.general_roles.store': { paramsTuple?: []; params?: {} }
+    'rol.general_roles.show': { paramsTuple?: []; params?: {} }
     'rol.general_roles.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rol.general_roles.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   GET: {
     'profile.profile.show': { paramsTuple?: []; params?: {} }
+    'rol.general_roles.show': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
     'profile.profile.show': { paramsTuple?: []; params?: {} }
+    'rol.general_roles.show': { paramsTuple?: []; params?: {} }
   }
   POST: {
     'auth.new_account.store': { paramsTuple?: []; params?: {} }
