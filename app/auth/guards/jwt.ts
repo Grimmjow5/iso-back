@@ -5,11 +5,18 @@ import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { AuthClientResponse, GuardContract } from '@adonisjs/auth/types'
-import { DateTime, DurationLike } from 'luxon'
-import { access } from 'node:fs'
+import { DateTime, type DurationLike } from 'luxon'
 
-function hashAccessToken(token: string) {
+function hashToken(token: string) {
     return createHash('sha256').update(token).digest('hex')
+}
+
+function normalizeUserId(userId: string | number | BigInt): string | number {
+    if (typeof userId === 'string' || typeof userId === 'number') {
+        return userId
+    }
+
+    return userId.toString()
 }
 
 /**
@@ -23,9 +30,17 @@ export type JwtGuardUser<RealUser> = {
 
 type ConfigToken = {
     tokenType: 'access' | 'refresh',
-    userId: string | number | BigInt,
+    userId: string | number,
     exp: DurationLike
 }
+
+type GeneratedToken = {
+    issuedAt: DateTime
+    expiresAt: DateTime
+    hash: string
+}
+
+type StoredTokenName = 'access' | 'refresh'
 /**
  * Interface for user providers compatible with the JWT guard.
  */
@@ -73,64 +88,81 @@ export class JwtGuard<
     ) {
 
         const providerUser = await this.#userProvider.createUserForGuard(user)
-        const userId = providerUser.getId()
+        const userId = normalizeUserId(providerUser.getId())
 
 
-        const token = this.generateTokenHash(
+        const accessToken = this.generateTokenHash(
             {
                 userId,
                 tokenType: 'access',
                 exp: { minutes: 15 }
             },
-
         )
-        const tokenRefresh = this.generateTokenHash({
+        const refreshToken = this.generateTokenHash({
             userId,
             tokenType: 'refresh',
             exp: { hours: 2 }
         })
 
-        const query = db.table('auth_access_tokens')
+        const persistTokens = async (trx: TransactionClientContract) => {
+            await this.persistToken(trx, userId, 'access', accessToken)
+            await this.persistToken(trx, userId, 'refresh', refreshToken)
+        }
+
         if (transaction) {
-            query.useTransaction(transaction)
-        }
-
-        let existingToken = await db
-            .from('auth_access_tokens')
-            .where('tokenable_id', Number(userId));
-
-
-        if (existingToken.some(t => t.name === 'access')) {
-            await db.from('auth_access_tokens')
-                .where('id', Number(userId))
-                .where('name', 'access')
-                .update({
-                    name: 'access',
-                    hash: hashAccessToken(token.hash),
-                    updated_at: token.issuedAt.toFormat('dd/MM/yyyy HH:mm:ss'),
-                    expires_at: token.expiresAt.toFormat('dd/MM/yyyy HH:mm:ss'),
-                })
+            await persistTokens(transaction)
         } else {
-            await query.insert({
-                tokenable_id: userId,
-                type: 'jwt',
-                hash: hashAccessToken(token.hash),
-                abilities: JSON.stringify(['*']),
-                created_at: token.issuedAt.toFormat('dd/MM/yyyy HH:mm:ss'),
-                expires_at: token.expiresAt.toFormat('dd/MM/yyyy HH:mm:ss'),
-            })
+            await db.transaction(persistTokens)
         }
 
-
-        this.#ctx.response.cookie('refresh_token', tokenRefresh.hash, {
-            expires: tokenRefresh.expiresAt.toJSDate()
+        this.#ctx.response.cookie('refresh_token', refreshToken.hash, {
+            expires: refreshToken.expiresAt.toJSDate()
         });
 
         return {
             type: 'bearer',
-            token,
+            token: accessToken,
         }
     }
+
+    private async persistToken(
+        transaction: TransactionClientContract,
+        userId: string | number,
+        name: StoredTokenName,
+        token: GeneratedToken
+    ) {
+        const existingToken = await transaction
+            .from('auth_access_tokens')
+            .where('tokenable_id', userId)
+            .where('type', 'jwt')
+            .where('name', name)
+            .first()
+
+        const tokenHash = hashToken(token.hash)
+        const tokenFields = {
+            hash: tokenHash,
+            abilities: JSON.stringify(['*']),
+            updated_at: token.issuedAt.toJSDate(),
+            expires_at: token.expiresAt.toJSDate(),
+        }
+
+        if (existingToken) {
+            await transaction
+                .from('auth_access_tokens')
+                .where('id', existingToken.id)
+                .update(tokenFields)
+            return
+        }
+
+        await transaction.table('auth_access_tokens').insert({
+            tokenable_id: userId,
+            type: 'jwt',
+            name,
+            ...tokenFields,
+            created_at: token.issuedAt.toJSDate(),
+        })
+    }
+
     private generateTokenHash({ exp, tokenType, userId, }: ConfigToken) {
         const issuedAt = DateTime.now().setZone('America/Mexico_City');
         const issuedAtSeconds = issuedAt.toSeconds()
@@ -163,7 +195,6 @@ export class JwtGuard<
         }
 
         const [, token] = authHeader.split('Bearer ')
-        console.log(token)
         if (!token) {
             throw new errors.E_UNAUTHORIZED_ACCESS('Unauthorized access', {
                 guardDriverName: this.driverName,
@@ -195,14 +226,13 @@ export class JwtGuard<
             })
         }
 
-        const tokenHash = hashAccessToken(token)
+        const tokenHash = hashToken(token)
         const tokenRecord = await db
             .from('auth_access_tokens')
             .where('tokenable_id', payload.userId)
             .where('name', 'access')
             .where('hash', tokenHash)
             .first()
-        console.log('encontrado', tokenRecord)
         if (!tokenRecord) {
             throw new errors.E_UNAUTHORIZED_ACCESS('Unauthorized access', {
                 guardDriverName: this.driverName,
@@ -224,7 +254,7 @@ export class JwtGuard<
     }
     async generateRefresh(user: UserProvider[typeof symbols.PROVIDER_REAL_USER],) {
         const providerUser = await this.#userProvider.createUserForGuard(user)
-        const userId = providerUser.getId()
+        const userId = normalizeUserId(providerUser.getId())
         const tokenRefresh = this.generateTokenHash({
             userId,
             tokenType: 'refresh',
@@ -244,9 +274,10 @@ export class JwtGuard<
             .from('auth_access_tokens')
             .where('tokenable_id', this.#tokenableId)
             .where('type', 'jwt')
-            .where('hash', this.#tokenHash)
+            .whereIn('name', ['access', 'refresh'])
             .delete()
 
+        this.#ctx.response.clearCookie('refresh_token')
         this.#tokenHash = undefined
         this.isAuthenticated = false
     }
